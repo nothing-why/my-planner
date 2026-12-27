@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f0ec">
+<title>我的计划本</title>
+<style>
+  :root{
+    --bg:#f2f0ec;
+    --surface:#fbfaf8;
+    --surface-2:#ffffff;
+    --line:#e5e1da;
+    --line-strong:#d6d1c8;
+    --text:#3b423d;
+    --text-soft:#6b726c;
+    --muted:#9aa09a;
+    --accent:#88a385;
+    --accent-dark:#6d8a6a;
+    --accent-soft:#e7eee6;
+    --overdue-bg:#f8e5e0;
+    --overdue-line:#dcae9f;
+    --overdue-text:#a25c50;
+    --soon-bg:#f9eddb;
+    --soon-line:#ddbe8e;
+    --soon-text:#966f2f;
+    --near-bg:#fbf8ef;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(60,66,61,.05), 0 6px 18px rgba(60,66,61,.05);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+    min-height:100vh;
+  }
+  button{font-family:inherit;}
+  [hidden]{display:none !important;}
+  .hidden{display:none !important;}
+
+  .app{
+    max-width:960px;margin:0 auto;
+    padding:22px 18px calc(56px + env(safe-area-inset-bottom));
+  }
+
+  /* 登录页 */
+  .auth-screen{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:20px;background:var(--bg);
+  }
+  .auth-card{
+    width:100%;max-width:390px;background:var(--surface);
+    border:1px solid var(--line);border-radius:18px;
+    padding:26px 22px;box-shadow:var(--shadow);
+  }
+  .auth-card h2{margin:0 0 6px;font-size:1.15rem;letter-spacing:.02em;}
+  .auth-card p{margin:0 0 18px;color:var(--text-soft);font-size:.84rem;line-height:1.6;}
+  .auth-card input{
+    width:100%;padding:11px 12px;border:1px solid var(--line-strong);
+    border-radius:10px;margin-bottom:10px;font-size:16px;
+    background:var(--surface-2);color:var(--text);outline:none;
+  }
+  .auth-card input:focus{border-color:var(--accent);}
+  .auth-actions{display:flex;gap:8px;margin-top:4px;}
+  .auth-actions button{
+    flex:1;border:none;border-radius:10px;padding:11px 10px;
+    font-size:.88rem;cursor:pointer;transition:.15s;
+  }
+  .auth-actions .primary{
+    background:var(--accent);color:#fff;
+    box-shadow:0 2px 10px rgba(136,163,133,.3);
+  }
+  .auth-actions .primary:hover{background:var(--accent-dark);}
+  .auth-actions .secondary{
+    background:var(--surface-2);color:var(--text-soft);
+    border:1px solid var(--line-strong);
+  }
+  .auth-actions .secondary:hover{background:var(--accent-soft);border-color:var(--accent);}
+  .auth-msg{
+    min-height:20px;margin-top:12px;font-size:.78rem;line-height:1.6;
+    color:var(--text-soft);word-break:break-word;
+  }
+
+  /* 顶栏 */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:14px;flex-wrap:wrap;margin-bottom:18px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand .dot{
+    width:11px;height:11px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 4px var(--accent-soft);
+  }
+  h1{font-size:1.12rem;margin:0;font-weight:600;letter-spacing:.03em;}
+  .top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .user-box{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);}
+  .user-box span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  .mode-switch{
+    display:flex;gap:2px;padding:4px;background:var(--surface);
+    border:1px solid var(--line);border-radius:999px;
+  }
+  .mode-btn{
+    border:none;background:none;font-size:.85rem;padding:7px 15px;
+    border-radius:999px;color:var(--text-soft);cursor:pointer;transition:.18s;
+    white-space:nowrap;
+  }
+  .mode-btn:hover{color:var(--text);}
+  .mode-btn.active{
+    background:var(--accent);color:#fff;
+    box-shadow:0 2px 8px rgba(136,163,133,.35);
+  }
+
+  /* 添加卡片 */
+  .add-card{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:12px 14px 14px;
+    box-shadow:var(--shadow);margin-bottom:22px;
+  }
+  .text-input{
+    width:100%;border:none;background:transparent;font-size:1rem;
+    padding:8px 2px 12px;color:var(--text);outline:none;
+  }
+  .text-input::placeholder{color:var(--muted);}
+  .add-row{
+    display:flex;gap:8px;flex-wrap:wrap;align-items:center;
+    border-top:1px dashed var(--line);padding-top:12px;
+  }
+  .date-field{
+    display:flex;align-items:center;gap:7px;
+    border:1px solid var(--line-strong);border-radius:10px;
+    padding:6px 10px;background:var(--surface-2);
+    font-size:.8rem;color:var(--muted);
+  }
+  .date-field input{
+    border:none;background:transparent;font-size:.85rem;
+    color:var(--text);outline:none;padding:0;min-width:0;width:auto;
+  }
+  .ghost-btn{
+    border:1px solid var(--line-strong);background:var(--surface-2);
+    color:var(--text-soft);font-size:.8rem;padding:7px 12px;
+    border-radius:10px;cursor:pointer;transition:.15s;
+  }
+  .ghost-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-dark);}
+  .prio-chips{display:flex;gap:6px;}
+  .prio-chips.hide{display:none;}
+  .chip{
+    border:1px solid var(--line-strong);background:var(--surface-2);
+    color:var(--text-soft);font-size:.8rem;padding:7px 13px;
+    border-radius:999px;cursor:pointer;transition:.15s;
+  }
+  .chip:hover{border-color:var(--accent);}
+  .chip.on[data-p="important"]{background:#ece6f0;border-color:#c7b9d4;color:#736286;}
+  .chip.on[data-p="urgent"]{background:#f8e7e1;border-color:#ddb1a3;color:#a26a58;}
+  .add-btn{
+    margin-left:auto;border:none;background:var(--accent);color:#fff;
+    font-weight:500;font-size:.88rem;padding:9px 24px;
+    border-radius:10px;cursor:pointer;transition:.15s;
+    box-shadow:0 2px 10px rgba(136,163,133,.3);
+  }
+  .add-btn:hover{background:var(--accent-dark);}
+  .add-btn:active{transform:translateY(1px);}
+
+  /* 任务 */
+  .task-list,.qlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .task{
+    display:flex;align-items:flex-start;gap:12px;background:var(--surface);
+    border:1px solid var(--line);border-left:3px solid transparent;
+    border-radius:12px;padding:13px 14px;transition:.15s;
+  }
+  .task:hover{box-shadow:0 3px 14px rgba(60,66,61,.07);}
+  .task.overdue{background:var(--overdue-bg);border-color:var(--overdue-line);border-left-color:#c98a7b;}
+  .task.soon{background:var(--soon-bg);border-color:var(--soon-line);border-left-color:#cfa96a;}
+  .task.near{background:var(--near-bg);border-left-color:#cdc294;}
+
+  .check{
+    flex:none;width:20px;height:20px;margin-top:2px;border-radius:7px;
+    border:1.5px solid var(--line-strong);background:var(--surface-2);
+    cursor:pointer;position:relative;transition:.15s;
+  }
+  .check:hover{border-color:var(--accent);}
+  .done .check{background:var(--accent);border-color:var(--accent);}
+  .done .check::after{
+    content:"";position:absolute;left:50%;top:46%;width:5px;height:9px;
+    border:solid #fff;border-width:0 2px 2px 0;
+    transform:translate(-50%,-50%) rotate(45deg);
+  }
+  .task-main{flex:1;min-width:0;}
+  .task-text{font-size:.94rem;line-height:1.45;word-break:break-word;}
+  .done .task-text{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong);}
+  .task-meta{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;font-size:.75rem;
+    padding:3px 10px;border-radius:999px;background:var(--accent-soft);
+    color:var(--text-soft);white-space:nowrap;
+  }
+  .badge.overdue{background:#f0cfc6;color:#8f4f45;}
+  .badge.soon{background:#f1dcb9;color:#8a6520;}
+  .badge.near{background:#ece6d1;color:#7a7146;}
+  .badge.overdue::before,.badge.soon::before{
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:currentColor;animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.75);}}
+  .del{
+    flex:none;border:none;background:none;color:var(--muted);
+    font-size:1.15rem;line-height:1;padding:2px 6px;border-radius:7px;
+    cursor:pointer;transition:.15s;
+  }
+  .del:hover{color:#b96a5e;background:#f7e6e2;}
+
+  /* 四宫格 */
+  .quad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .quad{
+    display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px;min-height:152px;background:var(--surface);
+  }
+  .quad.q1{background:#f9ece8;border-color:#e5c8be;}
+  .quad.q2{background:#edf3ec;border-color:#cdddca;}
+  .quad.q3{background:#eaf0f5;border-color:#c8d7e3;}
+  .quad.q4{background:#f1efec;border-color:#dcd7cf;}
+  .quad-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .quad-title{font-size:.87rem;font-weight:600;letter-spacing:.02em;}
+  .q1 .quad-title{color:#a2705f;}
+  .q2 .quad-title{color:#6d8a6a;}
+  .q3 .quad-title{color:#6c8198;}
+  .q4 .quad-title{color:#867f76;}
+  .quad-sub{font-size:.72rem;color:var(--muted);}
+  .quad-count{
+    margin-left:auto;font-size:.72rem;color:var(--text-soft);
+    background:rgba(255,255,255,.75);padding:1px 9px;border-radius:999px;
+  }
+  .qcard{
+    display:flex;gap:10px;align-items:flex-start;
+    background:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.95);
+    border-radius:11px;padding:10px 11px;
+    box-shadow:0 1px 3px rgba(60,66,61,.05);transition:.15s;
+  }
+  .qcard:hover{background:#fff;}
+  .qcard.overdue{background:#fbece8;border-color:#e2b9ac;}
+  .qcard.soon{background:#fbf2e3;border-color:#e4c698;}
+  .qcard.done{opacity:.62;}
+  .qcard .task-text{font-size:.88rem;}
+  .qcard .check{width:18px;height:18px;border-radius:6px;margin-top:3px;}
+  .mini-chips{display:flex;gap:5px;}
+  .mchip{
+    border:1px solid var(--line-strong);background:transparent;
+    font-size:.68rem;padding:2px 8px;border-radius:999px;
+    color:var(--muted);cursor:pointer;transition:.15s;
+  }
+  .mchip:hover{border-color:var(--accent);}
+  .mchip.on[data-act="imp"]{background:#ece6f0;border-color:#c7b9d4;color:#736286;}
+  .mchip.on[data-act="urg"]{background:#f8e7e1;border-color:#ddb1a3;color:#a26a58;}
+
+  /* 日记 */
+  .diary-editor{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);
+    margin-bottom:16px;
+  }
+  .diary-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;}
+  .mood-chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .mood-chips .mchip{font-size:.75rem;padding:5px 10px;}
+  .mood-chips .mchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-dark);}
+  .diary-editor textarea{
+    width:100%;border:1px solid var(--line-strong);border-radius:10px;
+    padding:10px 11px;font:inherit;font-size:.92rem;line-height:1.65;
+    background:var(--surface-2);color:var(--text);resize:vertical;
+    min-height:120px;outline:none;
+  }
+  .diary-editor textarea:focus{border-color:var(--accent);}
+  .diary-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap;}
+  .diary-actions .add-btn{margin-left:0;padding:8px 18px;}
+  .diary-list{display:flex;flex-direction:column;gap:10px;}
+  .diary-card{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:12px;padding:13px 14px;
+  }
+  .diary-head{
+    display:flex;align-items:center;gap:8px;margin-bottom:8px;
+    font-size:.8rem;color:var(--text-soft);flex-wrap:wrap;
+  }
+  .diary-head .mood{
+    background:var(--accent-soft);border-radius:999px;padding:2px 9px;
+    font-size:.75rem;
+  }
+  .diary-content{
+    font-size:.9rem;line-height:1.7;white-space:pre-wrap;word-break:break-word;
+  }
+  .diary-actions-inline{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;}
+  .diary-actions-inline button{
+    border:1px solid var(--line-strong);background:var(--surface-2);
+    color:var(--text-soft);font-size:.75rem;padding:5px 10px;
+    border-radius:8px;cursor:pointer;transition:.15s;
+  }
+  .diary-actions-inline button:hover{background:var(--accent-soft);border-color:var(--accent);}
+  .diary-actions-inline button[data-diary-act="del"]:hover{
+    background:#f7e6e2;border-color:#dcae9f;color:#a25c50;
+  }
+
+  /* 空态 / 页脚 */
+  .empty{text-align:center;color:var(--muted);font-size:.85rem;line-height:1.8;padding:34px 10px;}
+  .quad .empty{padding:16px 0;}
+  .foot{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    margin-top:24px;font-size:.78rem;color:var(--muted);flex-wrap:wrap;
+  }
+  .link-btn{
+    border:none;background:none;color:var(--muted);font-size:.78rem;
+    cursor:pointer;text-decoration:underline;text-underline-offset:3px;
+  }
+  .link-btn:hover{color:#b96a5e;}
+
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);
+    background:#3b423d;color:#fff;font-size:.82rem;line-height:1.5;
+    padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:.25s;z-index:1000;max-width:calc(100vw - 40px);
+    text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.16);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:640px){
+    .app{padding:16px 14px calc(46px + env(safe-area-inset-bottom));}
+    h1{font-size:1.02rem;}
+    .topbar{gap:10px;}
+    .top-right{width:100%;justify-content:space-between;}
+    .mode-switch{flex:1;justify-content:space-between;}
+    .mode-btn{flex:1;padding:7px 8px;font-size:.8rem;}
+    .quad-grid{grid-template-columns:1fr;}
+    .quad{min-height:auto;}
+    .date-field{flex:1 1 100%;}
+    .date-field input{font-size:16px;flex:1;}
+    .prio-chips{flex:1 1 100%;}
+    .prio-chips .chip{flex:1;}
+    .add-btn{flex:1 1 100%;margin-left:0;padding:11px;}
+    .ghost-btn{flex:0 0 auto;}
+    .diary-actions .add-btn{flex:1;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <h2>登录计划本</h2>
+    <p>同一账号在不同设备登录后，任务和日记会自动同步。</p>
+    <form id="authForm">
+      <input type="email" id="authEmail" placeholder="邮箱" autocomplete="email" required>
+      <input type="password" id="authPassword" placeholder="密码（至少 6 位）" autocomplete="current-password" minlength="6" required>
+      <div class="auth-actions">
+        <button type="submit" class="primary" id="loginBtn">登录</button>
+        <button type="button" class="secondary" id="signupBtn">注册新账号</button>
+      </div>
+    </form>
+    <div id="authMsg" class="auth-msg"></div>
+  </div>
+</div>
+
+<!-- 主应用 -->
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>我的计划本</h1>
+    </div>
+    <div class="top-right">
+      <div class="mode-switch" role="tablist" aria-label="视图模式">
+        <button class="mode-btn active" data-mode="list">清单</button>
+        <button class="mode-btn" data-mode="quad">四宫格</button>
+        <button class="mode-btn" data-mode="diary">日记</button>
+      </div>
+      <div class="user-box">
+        <span id="userEmail"></span>
+        <button id="logoutBtn" class="link-btn">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <form class="add-card" id="addForm">
+    <input id="taskInput" class="text-input" type="text"
+           placeholder="要做的事…" autocomplete="off" maxlength="80">
+    <div class="add-row">
+      <label class="date-field">
+        <span>到期</span>
+        <input type="date" id="dueInput" aria-label="到期日期">
+      </label>
+      <button type="button" class="ghost-btn" id="clearDue">不设定</button>
+      <div class="prio-chips hide" id="prioRow">
+        <button type="button" class="chip" data-p="important">重要</button>
+        <button type="button" class="chip" data-p="urgent">紧急</button>
+      </div>
+      <button type="submit" class="add-btn">添加</button>
+    </div>
+  </form>
+
+  <main>
+    <div id="listView"></div>
+    <div id="quadView" style="display:none"></div>
+
+    <div id="diaryView" style="display:none">
+      <div class="diary-editor">
+        <div class="diary-row">
+          <label class="date-field">
+            <span>日期</span>
+            <input type="date" id="diaryDate" aria-label="日记日期">
+          </label>
+          <div class="mood-chips" id="moodChips">
+            <button type="button" class="mchip" data-mood="😊 开心">😊 开心</button>
+            <button type="button" class="mchip" data-mood="😌 平静">😌 平静</button>
+            <button type="button" class="mchip" data-mood="😪 疲惫">😪 疲惫</button>
+            <button type="button" class="mchip" data-mood="😔 低落">😔 低落</button>
+            <button type="button" class="mchip" data-mood="🤩 兴奋">🤩 兴奋</button>
+          </div>
+        </div>
+        <textarea id="diaryContent" placeholder="今天发生了什么…"></textarea>
+        <div class="diary-actions">
+          <button type="button" id="saveDiaryBtn" class="add-btn">保存日记</button>
+          <button type="button" id="cancelDiaryBtn" class="ghost-btn hidden">取消编辑</button>
+        </div>
+      </div>
+      <div id="diaryList" class="diary-list"></div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span id="countText"></span>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      <button id="importLocalBtn" class="link-btn" hidden>导入旧本地数据</button>
+      <button id="clearDone" class="link-btn">清除已完成</button>
+    </div>
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  if (!window.supabase) {
+    document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');
+  }
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 配置 =================
+     👇 只改下面两行引号里的内容：
+     1. SUPABASE_URL 填 Project URL（https://xxxx.supabase.co）
+     2. SUPABASE_ANON_KEY 填 anon public key 或新版 Publishable key
+     不要填 service_role / secret 密钥
+  ========================================= */
+  const SUPABASE_URL = 'https://xsmvhakgcsarhkpvchtw.supabase.co/rest/v1/';
+  const SUPABASE_ANON_KEY = 'sb_secret__zl8YcFs9BbflS7Iit6x2Q_GBr-LN5P';
+
+  let sb = null;
+  const configured =
+    !SUPABASE_URL.includes('你的') &&
+    !SUPABASE_ANON_KEY.includes('你的') &&
+    !!window.supabase;
+
+  if (configured) {
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  }
+
+  /* ================= 状态 ================= */
+  let currentUser = null;
+  let tasks = [];
+  let diaries = [];
+  let mode = 'list';
+  let draft = { important: false, urgent: false };
+  let editingDiaryId = null;
+  let diaryMood = null;
+  let channel = null;
+  let toastTimer = null;
+  let audioCtx = null;
+
+  const $ = function (id) { return document.getElementById(id); };
+
+  /* ================= 工具 ================= */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' +
+      String(d.getMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getDate()).padStart(2, '0');
+  }
+
+  function parseDate(s) {
+    const p = s.split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+
+  function startOfToday() {
+    const n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+
+  function daysLeft(due) {
+    return Math.round((parseDate(due) - startOfToday()) / 86400000);
+  }
+
+  function fmtDate(s) {
+    const p = s.split('-').map(Number);
+    return p[0] === new Date().getFullYear()
+      ? p[1] + '月' + p[2] + '日'
+      : p[0] + '年' + p[1] + '月' + p[2] + '日';
+  }
+
+  function fmtFullDate(s) {
+    const p = s.split('-').map(Number);
+    return p[0] + '年' + p[1] + '月' + p[2] + '日';
+  }
+
+  function dueInfo(t) {
+    if (!t.due) return null;
+    const n = daysLeft(t.due);
+    if (n < 0) return { cls: 'overdue', text: '已过期 ' + (-n) + ' 天' };
+    if (n === 0) return { cls: 'soon', text: '今天到期' };
+    if (n === 1) return { cls: 'soon', text: '明天到期' };
+    if (n <= 3) return { cls: 'near', text: '还有 ' + n + ' 天 · ' + fmtDate(t.due) };
+    return { cls: 'normal', text: fmtDate(t.due) };
+  }
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ================= 音效 ================= */
+  function playDingDong() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      function tone(freq, start, dur, gainValue) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0, now + start);
+        gain.gain.linearRampToValueAtTime(gainValue, now + start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + start + dur);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur + 0.05);
+      }
+
+      // 叮咚
+      tone(880, 0, 0.25, 0.12);
+      tone(660, 0.18, 0.38, 0.10);
+    } catch (e) {}
+  }
+
+  /* ================= 任务排序 ================= */
+  function sortTasks() {
+    return tasks.slice().sort(function (a, b) {
+      if (a.done !== b.done) return a.done ? 1 : -1;
+      const ad = a.due || '9999-12-31';
+      const bd = b.due || '9999-12-31';
+      if (ad !== bd) return ad < bd ? -1 : 1;
+      const at = a.created_at ? new Date(a.created_at).getTime() : (a.createdAt || 0);
+      const bt = b.created_at ? new Date(b.created_at).getTime() : (b.createdAt || 0);
+      return bt - at;
+    });
+  }
+
+  /* ================= 渲染：清单 ================= */
+  function renderList() {
+    const el = $('listView');
+    const items = sortTasks();
+
+    if (!items.length) {
+      el.innerHTML = '<div class="empty">还没有任何事项<br>在上面写下第一件要做的事吧</div>';
+      return;
+    }
+
+    el.innerHTML = '<ul class="task-list">' + items.map(function (t) {
+      const info = t.done ? null : dueInfo(t);
+      const cls = 'task' + (t.done ? ' done' : '') + (info ? ' ' + info.cls : '');
+      return '<li class="' + cls + '" data-id="' + t.id + '">' +
+        '<button class="check" data-act="toggle" aria-label="标记完成"></button>' +
+        '<div class="task-main">' +
+          '<div class="task-text">' + esc(t.text) + '</div>' +
+          (info ? '<div class="task-meta"><span class="badge ' + info.cls + '">' +
+                   info.text + '</span></div>' : '') +
+        '</div>' +
+        '<button class="del" data-act="del" aria-label="删除">×</button>' +
+      '</li>';
+    }).join('') + '</ul>';
+  }
+
+  /* ================= 渲染：四宫格 ================= */
+  const QUADS = [
+    { key: 'q1', title: '重要 · 紧急', sub: '立刻去做', test: function (t) { return t.important && t.urgent; } },
+    { key: 'q2', title: '重要 · 不紧急', sub: '安排时间', test: function (t) { return t.important && !t.urgent; } },
+    { key: 'q3', title: '紧急 · 不重要', sub: '尽快处理', test: function (t) { return !t.important && t.urgent; } },
+    { key: 'q4', title: '不重要 · 不紧急', sub: '有空再说', test: function (t) { return !t.important && !t.urgent; } }
+  ];
+
+  function quadCard(t) {
+    const info = t.done ? null : dueInfo(t);
+    const cls = 'qcard' + (t.done ? ' done' : '') + (info ? ' ' + info.cls : '');
+    return '<li class="' + cls + '" data-id="' + t.id + '">' +
+      '<button class="check" data-act="toggle" aria-label="标记完成"></button>' +
+      '<div class="task-main">' +
+        '<div class="task-text">' + esc(t.text) + '</div>' +
+        '<div class="task-meta">' +
+          (info ? '<span class="badge ' + info.cls + '">' + info.text + '</span>' : '') +
+          '<span class="mini-chips">' +
+            '<button class="mchip' + (t.important ? ' on' : '') + '" data-act="imp">重要</button>' +
+            '<button class="mchip' + (t.urgent ? ' on' : '') + '" data-act="urg">紧急</button>' +
+          '</span>' +
+        '</div>' +
+      '</div>' +
+      '<button class="del" data-act="del" aria-label="删除">×</button>' +
+    '</li>';
+  }
+
+  function renderQuad() {
+    const el = $('quadView');
+    const items = sortTasks();
+
+    el.innerHTML = '<div class="quad-grid">' + QUADS.map(function (q) {
+      const list = items.filter(q.test);
+      const open = list.filter(function (t) { return !t.done; }).length;
+      return '<section class="quad ' + q.key + '">' +
+        '<div class="quad-head">' +
+          '<span class="quad-title">' + q.title + '</span>' +
+          '<span class="quad-sub">' + q.sub + '</span>' +
+          '<span class="quad-count">' + open + '</span>' +
+        '</div>' +
+        (list.length
+          ? '<ul class="qlist">' + list.map(quadCard).join('') + '</ul>'
+          : '<div class="empty">暂无事项</div>') +
+      '</section>';
+    }).join('') + '</div>';
+  }
+
+  /* ================= 渲染：日记 ================= */
+  function renderDiaryList() {
+    const el = $('diaryList');
+    if (!diaries.length) {
+      el.innerHTML = '<div class="empty">还没有日记<br>写下今天的第一篇吧</div>';
+      return;
+    }
+
+    el.innerHTML = diaries.map(function (d) {
+      return '<article class="diary-card" data-diary-id="' + d.id + '">' +
+        '<div class="diary-head">' +
+          '<span>' + fmtFullDate(d.entry_date) + '</span>' +
+          (d.mood ? '<span class="mood">' + esc(d.mood) + '</span>' : '') +
+        '</div>' +
+        '<div class="diary-content">' + esc(d.content) + '</div>' +
+        '<div class="diary-actions-inline">' +
+          '<button data-diary-act="edit">编辑</button>' +
+          '<button data-diary-act="del">删除</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  function resetDiaryForm() {
+    editingDiaryId = null;
+    diaryMood = null;
+    $('diaryDate').value = todayStr();
+    $('diaryContent').value = '';
+    $('saveDiaryBtn').textContent = '保存日记';
+    $('cancelDiaryBtn').classList.add('hidden');
+    updateMoodChips();
+  }
+
+  function updateMoodChips() {
+    document.querySelectorAll('#moodChips [data-mood]').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-mood') === diaryMood);
+    });
+  }
+
+  function editDiary(id) {
+    const d = diaries.find(function (x) { return x.id === id; });
+    if (!d) return;
+    editingDiaryId = d.id;
+    diaryMood = d.mood || null;
+    $('diaryDate').value = d.entry_date;
+    $('diaryContent').value = d.content;
+    $('saveDiaryBtn').textContent = '更新日记';
+    $('cancelDiaryBtn').classList.remove('hidden');
+    updateMoodChips();
+    $('diaryContent').focus();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ================= 渲染入口 ================= */
+  function render() {
+    const listEl = $('listView');
+    const quadEl = $('quadView');
+    const diaryEl = $('diaryView');
+    const addCard = $('addForm');
+    const prioRow = $('prioRow');
+
+    listEl.style.display = mode === 'list' ? '' : 'none';
+    quadEl.style.display = mode === 'quad' ? '' : 'none';
+    diaryEl.style.display = mode === 'diary' ? '' : 'none';
+    addCard.style.display = mode === 'diary' ? 'none' : '';
+    prioRow.classList.toggle('hide', mode !== 'quad');
+
+    if (mode === 'list') renderList();
+    else if (mode === 'quad') renderQuad();
+    else renderDiaryList();
+
+    updateFoot();
+  }
+
+  function updateFoot() {
+    const open = tasks.filter(function (t) { return !t.done; }).length;
+    const done = tasks.length - open;
+    let text = '未完成 ' + open + ' 项 · 已完成 ' + done + ' 项';
+    if (mode === 'diary') text += ' · 日记 ' + diaries.length + ' 篇';
+    $('countText').textContent = text;
+    $('clearDone').style.display = done ? '' : 'none';
+  }
+
+  /* ================= 云端数据 ================= */
+  async function loadTasks() {
+    if (!sb || !currentUser) return;
+    const res = await sb.from('tasks').select('*').order('created_at', { ascending: false });
+    if (res.error) {
+      toast('加载任务失败：' + res.error.message);
+      return;
+    }
+    tasks = res.data || [];
+  }
+
+  async function loadDiaries() {
+    if (!sb || !currentUser) return;
+    const res = await sb.from('diaries')
+      .select('*')
+      .order('entry_date', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (res.error) {
+      toast('加载日记失败：' + res.error.message);
+      return;
+    }
+    diaries = res.data || [];
+  }
+
+  async function loadAll() {
+    if (!sb || !currentUser) return;
+    await Promise.all([loadTasks(), loadDiaries()]);
+    render();
+  }
+
+  function subscribeRealtime() {
+    if (!sb || !currentUser) return;
+    unsubscribeRealtime();
+
+    channel = sb.channel('planner-sync-' + currentUser.id)
+      .on('postgres_changes',
+        { event: '*', schema: 'public', table: 'tasks', filter: 'user_id=eq.' + currentUser.id },
+        function () { loadTasks().then(function () { render(); }); })
+      .on('postgres_changes',
+        { event: '*', schema: 'public', table: 'diaries', filter: 'user_id=eq.' + currentUser.id },
+        function () { loadDiaries().then(function () { render(); }); })
+      .subscribe();
+  }
+
+  function unsubscribeRealtime() {
+    if (channel && sb) {
+      sb.removeChannel(channel);
+      channel = null;
+    }
+  }
+
+  /* ================= 任务操作 ================= */
+  async function addTask(text, due) {
+    if (!sb || !currentUser) return;
+    const payload = {
+      user_id: currentUser.id,
+      text: text,
+      due: due || null,
+      important: mode === 'quad' ? draft.important : false,
+      urgent: mode === 'quad' ? draft.urgent : false
+    };
+    const res = await sb.from('tasks').insert(payload).select().single();
+    if (res.error) {
+      toast('添加失败：' + res.error.message);
+      return;
+    }
+    tasks.push(res.data);
+  }
+
+  async function toggleTask(id) {
+    const t = tasks.find(function (x) { return x.id === id; });
+    if (!t) return;
+
+    const next = !t.done;
+    if (next) playDingDong();
+
+    const old = t.done;
+    t.done = next;
+    render();
+
+    const res = await sb.from('tasks').update({ done: next }).eq('id', id);
+    if (res.error) {
+      t.done = old;
+      render();
+      toast('更新失败：' + res.error.message);
+    }
+  }
+
+  async function deleteTask(id) {
+    const t = tasks.find(function (x) { return x.id === id; });
+    if (!t) return;
+    if (!confirm('删除这项任务？')) return;
+
+    const old = tasks;
+    tasks = tasks.filter(function (x) { return x.id !== id; });
+    render();
+
+    const res = await sb.from('tasks').delete().eq('id', id);
+    if (res.error) {
+      tasks = old;
+      render();
+      toast('删除失败：' + res.error.message);
+    }
+  }
+
+  async function updateTaskFlag(id, field) {
+    const t = tasks.find(function (x) { return x.id === id; });
+    if (!t) return;
+
+    const old = t[field];
+    t[field] = !old;
+    render();
+
+    const patch = {};
+    patch[field] = t[field];
+    const res = await sb.from('tasks').update(patch).eq('id', id);
+    if (res.error) {
+      t[field] = old;
+      render();
+      toast('更新失败：' + res.error.message);
+    }
+  }
+
+  async function clearDone() {
+    const doneIds = tasks.filter(function (t) { return t.done; }).map(function (t) { return t.id; });
+    if (!doneIds.length) return;
+    if (!confirm('清除所有已完成任务？')) return;
+
+    const old = tasks;
+    tasks = tasks.filter(function (t) { return !t.done; });
+    render();
+
+    const res = await sb.from('tasks').delete().in('id', doneIds);
+    if (res.error) {
+      tasks = old;
+      render();
+      toast('清除失败：' + res.error.message);
+    }
+  }
+
+  /* ================= 日记操作 ================= */
+  async function saveDiary() {
+    if (!sb || !currentUser) return;
+    const content = $('diaryContent').value.trim();
+    if (!content) {
+      toast('日记内容不能为空');
+      return;
+    }
+
+    const entryDate = $('diaryDate').value || todayStr();
+    const payload = {
+      entry_date: entryDate,
+      content: content,
+      mood: diaryMood,
+      updated_at: new Date().toISOString()
+    };
+
+    if (editingDiaryId) {
+      const res = await sb.from('diaries').update(payload).eq('id', editingDiaryId);
+      if (res.error) {
+        toast('更新失败：' + res.error.message);
+        return;
+      }
+      toast('日记已更新');
+    } else {
+      payload.user_id = currentUser.id;
+      const res = await sb.from('diaries').insert(payload);
+      if (res.error) {
+        toast('保存失败：' + res.error.message);
+        return;
+      }
+      toast('日记已保存');
+    }
+
+    resetDiaryForm();
+    await loadDiaries();
+    render();
+  }
+
+  async function deleteDiary(id) {
+    if (!confirm('删除这篇日记？')) return;
+    const old = diaries;
+    diaries = diaries.filter(function (d) { return d.id !== id; });
+    renderDiaryList();
+
+    const res = await sb.from('diaries').delete().eq('id', id);
+    if (res.error) {
+      diaries = old;
+      render();
+      toast('删除失败：' + res.error.message);
+      return;
+    }
+    if (editingDiaryId === id) resetDiaryForm();
+    toast('已删除');
+    render();
+  }
+
+  /* ================= 认证 ================= */
+  function setUser(user) {
+    if (user && currentUser && currentUser.id === user.id) return;
+
+    currentUser = user || null;
+
+    if (currentUser) {
+      $('authScreen').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      $('userEmail').textContent = currentUser.email || '';
+      $('importLocalBtn').hidden = !localStorage.getItem('planner.tasks.v1');
+
+      loadAll();
+      subscribeRealtime();
+    } else {
+      $('app').classList.add('hidden');
+      $('authScreen').classList.remove('hidden');
+      unsubscribeRealtime();
+      tasks = [];
+      diaries = [];
+      render();
+    }
+  }
+
+  /* ================= 事件绑定 ================= */
+  function bindEvents() {
+    $('authForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!sb) {
+        $('authMsg').textContent = '请先在代码顶部填写 Supabase URL 和 key，然后刷新页面。';
+        return;
+      }
+      const email = $('authEmail').value.trim();
+      const password = $('authPassword').value;
+      $('authMsg').textContent = '登录中…';
+      const res = await sb.auth.signInWithPassword({ email: email, password: password });
+      if (res.error) {
+        $('authMsg').textContent = '登录失败：' + res.error.message;
+      } else {
+        $('authMsg').textContent = '';
+      }
+    });
+
+    $('signupBtn').addEventListener('click', async function () {
+      if (!sb) {
+        $('authMsg').textContent = '请先在代码顶部填写 Supabase URL 和 key，然后刷新页面。';
+        return;
+      }
+      const email = $('authEmail').value.trim();
+      const password = $('authPassword').value;
+      if (!email || password.length < 6) {
+        $('authMsg').textContent = '请输入邮箱，密码至少 6 位。';
+        return;
+      }
+      $('authMsg').textContent = '注册中…';
+      const res = await sb.auth.signUp({ email: email, password: password });
+      if (res.error) {
+        $('authMsg').textContent = '注册失败：' + res.error.message;
+        return;
+      }
+      if (res.data && res.data.session) {
+        $('authMsg').textContent = '';
+      } else {
+        $('authMsg').textContent = '注册成功。如果没直接登录，请检查 Supabase 是否已关闭 Confirm sign up。';
+      }
+    });
+
+    $('logoutBtn').addEventListener('click', async function () {
+      if (sb) await sb.auth.signOut();
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        mode = b.getAttribute('data-mode');
+        try { localStorage.setItem('planner.mode', mode); } catch (e) {}
+        document.querySelectorAll('.mode-btn').forEach(function (x) {
+          x.classList.toggle('active', x === b);
+        });
+        render();
+      });
+    });
+
+    $('addForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const input = $('taskInput');
+      const text = input.value.trim();
+      if (!text) {
+        input.focus();
+        return;
+      }
+      const due = $('dueInput').value || null;
+      await addTask(text, due);
+      input.value = '';
+      $('dueInput').value = '';
+      draft = { important: false, urgent: false };
+      updateDraftChips();
+      render();
+      input.focus();
+    });
+
+    $('clearDue').addEventListener('click', function () {
+      $('dueInput').value = '';
+    });
+
+    document.querySelectorAll('#prioRow .chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        const p = c.getAttribute('data-p');
+        draft[p] = !draft[p];
+        updateDraftChips();
+      });
+    });
+
+    $('moodChips').addEventListener('click', function (e) {
+      const b = e.target.closest('[data-mood]');
+      if (!b) return;
+      const m = b.getAttribute('data-mood');
+      diaryMood = diaryMood === m ? null : m;
+      updateMoodChips();
+    });
+
+    $('saveDiaryBtn').addEventListener('click', saveDiary);
+
+    $('cancelDiaryBtn').addEventListener('click', function () {
+      resetDiaryForm();
+    });
+
+    document.addEventListener('click', function (e) {
+      const taskBtn = e.target.closest('[data-act]');
+      if (taskBtn) {
+        const holder = taskBtn.closest('[data-id]');
+        if (!holder) return;
+        const id = holder.getAttribute('data-id');
+        const act = taskBtn.getAttribute('data-act');
+
+        if (act === 'toggle') toggleTask(id);
+        else if (act === 'del') deleteTask(id);
+        else if (act === 'imp') updateTaskFlag(id, 'important');
+        else if (act === 'urg') updateTaskFlag(id, 'urgent');
+        return;
+      }
+
+      const diaryBtn = e.target.closest('[data-diary-act]');
+      if (diaryBtn) {
+        const card = diaryBtn.closest('[data-diary-id]');
+        if (!card) return;
+        const id = card.getAttribute('data-diary-id');
+        const act = diaryBtn.getAttribute('data-diary-act');
+        if (act === 'edit') editDiary(id);
+        else if (act === 'del') deleteDiary(id);
+      }
+    });
+
+    $('clearDone').addEventListener('click', clearDone);
+
+    $('importLocalBtn').addEventListener('click', async function () {
+      if (!sb || !currentUser) return;
+      const raw = localStorage.getItem('planner.tasks.v1');
+      if (!raw) {
+        toast('没有可导入的数据');
+        return;
+      }
+      let arr = [];
+      try { arr = JSON.parse(raw); } catch (e) {}
+      if (!Array.isArray(arr) || !arr.length) {
+        toast('没有可导入的数据');
+        return;
+      }
+      if (!confirm('将旧本地任务导入当前账号？')) return;
+
+      const rows = arr.map(function (t) {
+        return {
+          user_id: currentUser.id,
+          text: t.text || '未命名',
+          done: !!t.done,
+          due: t.due || null,
+          important: !!t.important,
+          urgent: !!t.urgent,
+          created_at: t.createdAt ? new Date(t.createdAt).toISOString() : new Date().toISOString()
+        };
+      });
+
+      const res = await sb.from('tasks').insert(rows);
+      if (res.error) {
+        toast('导入失败：' + res.error.message);
+        return;
+      }
+      localStorage.removeItem('planner.tasks.v1');
+      $('importLocalBtn').hidden = true;
+      toast('已导入旧任务');
+      await loadTasks();
+      render();
+    });
+
+    window.addEventListener('focus', function () {
+      if (currentUser) loadAll();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && currentUser) loadAll();
+    });
+  }
+
+  function updateDraftChips() {
+    document.querySelectorAll('#prioRow .chip').forEach(function (c) {
+      c.classList.toggle('on', !!draft[c.getAttribute('data-p')]);
+    });
+  }
+
+  /* ================= 启动 ================= */
+  async function init() {
+    const savedMode = localStorage.getItem('planner.mode') || 'list';
+    mode = ['list', 'quad', 'diary'].includes(savedMode) ? savedMode : 'list';
+
+    document.querySelectorAll('.mode-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-mode') === mode);
+    });
+
+    resetDiaryForm();
+    bindEvents();
+    render();
+
+    if (!configured) {
+      $('authMsg').textContent =
+        '请先在代码顶部填写 SUPABASE_URL 和 SUPABASE_ANON_KEY，然后刷新页面。';
+      return;
+    }
+    if (!window.supabase) {
+      $('authMsg').textContent = 'Supabase SDK 加载失败，请检查网络后刷新。';
+      return;
+    }
+
+    const sessionRes = await sb.auth.getSession();
+    setUser(sessionRes.data.session ? sessionRes.data.session.user : null);
+
+    sb.auth.onAuthStateChange(function (_event, session) {
+      setTimeout(function () {
+        setUser(session ? session.user : null);
+      }, 0);
+    });
+  }
+
+  init();
+
+})();
+</script>
+</body>
+</html>
